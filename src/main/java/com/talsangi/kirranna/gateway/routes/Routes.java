@@ -2,21 +2,29 @@ package com.talsangi.kirranna.gateway.routes;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.function.RequestPredicates;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
 import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route;
 import static org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.*;
 import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http;
-import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.*;
 
 @Configuration
 public class Routes {
 
     @Bean
-    public RouterFunction<ServerResponse> productServiceRoute(){
+    public RouterFunction<ServerResponse> productServiceRoute() {
         return route("product_service")
-                .GET("/api/product", http())
+                .route(RequestPredicates.path("/api/product/**"), http())
                 .before(uri("http://localhost:8080"))
-                .build();
+                .build()
+                .and(route("order_service")
+                        .route(RequestPredicates.path("/api/order/**"), http())
+                        .before(uri("http://localhost:8081"))
+                        .build())
+                .and(route("inventory_service")
+                        .route(RequestPredicates.path("/api/inventory/**"), http())
+                        .before(uri("http://localhost:8082"))
+                        .build());
     }
 }
